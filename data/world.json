@@ -1,6 +1,6 @@
 {
   "schemaVersion": 4,
-  "version": 122,
+  "version": 123,
   "project": {
     "name": "CaeLum",
     "thaiName": "คาเอลัม",
@@ -3815,7 +3815,19 @@
       "tags": [
         "CaeLum"
       ],
-      "links": [],
+      "links": [
+        "caelum-campus-b01",
+        "caelum-campus-b02",
+        "caelum-campus-b03",
+        "caelum-campus-b04",
+        "caelum-campus-b05",
+        "caelum-campus-b06",
+        "caelum-campus-b07",
+        "caelum-campus-b08",
+        "caelum-campus-b09",
+        "caelum-campus-b10",
+        "caelum-campus-b11"
+      ],
       "updatedAt": "2026-12-31T17:00:00+07:00"
     },
     {
@@ -3831,7 +3843,19 @@
       "tags": [
         "CaeLum"
       ],
-      "links": [],
+      "links": [
+        "caelum-campus-b01",
+        "caelum-campus-b02",
+        "caelum-campus-b03",
+        "caelum-campus-b04",
+        "caelum-campus-b05",
+        "caelum-campus-b06",
+        "caelum-campus-b07",
+        "caelum-campus-b08",
+        "caelum-campus-b09",
+        "caelum-campus-b10",
+        "caelum-campus-b11"
+      ],
       "updatedAt": "2026-12-31T17:00:00+07:00"
     },
     {
@@ -3848,6 +3872,160 @@
         "CaeLum"
       ],
       "links": [],
+      "updatedAt": "2026-12-31T17:00:00+07:00"
+    },
+    {
+      "id": "caelum-campus-b01",
+      "sectionId": "caelum-campus",
+      "title": "B01 — อาคารเรียน A",
+      "status": "canon",
+      "visibility": "public",
+      "summary": "ปีกแนวเหนือ–ใต้ฝั่งซ้าย เชื่อม B ตรงมุมทั้งสามชั้น",
+      "details": "ตำแหน่งอ้างอิง Layout B Revision 05: ปีกแนวเหนือ–ใต้ฝั่งซ้าย เชื่อม B ตรงมุมทั้งสามชั้น\n\nรองรับการเรียนและปลดล็อกเวท\n\nขนาดและพื้นที่ภายในยังรอตรวจสอบ Greybox",
+      "links": [
+        "caelum-campus-master-plan",
+        "caelum-campus-buildings"
+      ],
+      "updatedAt": "2026-12-31T17:00:00+07:00"
+    },
+    {
+      "id": "caelum-campus-b02",
+      "sectionId": "caelum-campus",
+      "title": "B02 — อาคารเรียน B",
+      "status": "canon",
+      "visibility": "public",
+      "summary": "ปีกแนวตะวันออก–ตะวันตกฝั่งซ้าย เชื่อม A ตรงมุมทั้งสามชั้น",
+      "details": "ตำแหน่งอ้างอิง Layout B Revision 05: ปีกแนวตะวันออก–ตะวันตกฝั่งซ้าย เชื่อม A ตรงมุมทั้งสามชั้น\n\nรองรับการเรียนและปลดล็อกเวท\n\nขนาดและพื้นที่ภายในยังรอตรวจสอบ Greybox",
+      "links": [
+        "caelum-campus-master-plan",
+        "caelum-campus-buildings"
+      ],
+      "updatedAt": "2026-12-31T17:00:00+07:00"
+    },
+    {
+      "id": "caelum-campus-b03",
+      "sectionId": "caelum-campus",
+      "title": "B03 — ห้องสมุด",
+      "status": "canon",
+      "visibility": "public",
+      "summary": "ซ้ายค่อนไปกลาง",
+      "details": "ตำแหน่งอ้างอิง Layout B Revision 05: ซ้ายค่อนไปกลาง\n\nรองรับการค้นคว้าและค้นพบข้อมูล\n\nขนาดและพื้นที่ภายในยังรอตรวจสอบ Greybox",
+      "links": [
+        "caelum-campus-master-plan",
+        "caelum-campus-buildings"
+      ],
+      "updatedAt": "2026-12-31T17:00:00+07:00"
+    },
+    {
+      "id": "caelum-campus-b04",
+      "sectionId": "caelum-campus",
+      "title": "B04 — อาคารบริหาร",
+      "status": "canon",
+      "visibility": "public",
+      "summary": "กลางด้านหน้า หลังลานน้ำพุ",
+      "details": "ตำแหน่งอ้างอิง Layout B Revision 05: กลางด้านหน้า หลังลานน้ำพุ\n\nติดต่อมหาวิทยาลัย\n\nขนาดและพื้นที่ภายในยังรอตรวจสอบ Greybox",
+      "links": [
+        "caelum-campus-master-plan",
+        "caelum-campus-buildings"
+      ],
+      "updatedAt": "2026-12-31T17:00:00+07:00"
+    },
+    {
+      "id": "caelum-campus-b05",
+      "sectionId": "caelum-campus",
+      "title": "B05 — อาคารฝึกเวท",
+      "status": "canon",
+      "visibility": "public",
+      "summary": "ขวาช่วงใน ใต้อาคารวิจัย",
+      "details": "ตำแหน่งอ้างอิง Layout B Revision 05: ขวาช่วงใน ใต้อาคารวิจัย\n\nพื้นที่ฝึกเวท\n\nขนาดและพื้นที่ภายในยังรอตรวจสอบ Greybox",
+      "links": [
+        "caelum-campus-master-plan",
+        "caelum-campus-buildings"
+      ],
+      "updatedAt": "2026-12-31T17:00:00+07:00"
+    },
+    {
+      "id": "caelum-campus-b06",
+      "sectionId": "caelum-campus",
+      "title": "B06 — อาคารวิจัย",
+      "status": "canon",
+      "visibility": "public",
+      "summary": "ขวาด้านใน",
+      "details": "ตำแหน่งอ้างอิง Layout B Revision 05: ขวาด้านใน\n\nสำรองสำหรับเนื้อเรื่อง ยังไม่ล็อก Gameplay\n\nขนาดและพื้นที่ภายในยังรอตรวจสอบ Greybox",
+      "links": [
+        "caelum-campus-master-plan",
+        "caelum-campus-buildings"
+      ],
+      "updatedAt": "2026-12-31T17:00:00+07:00"
+    },
+    {
+      "id": "caelum-campus-b07",
+      "sectionId": "caelum-campus",
+      "title": "B07 — Student Commons",
+      "status": "canon",
+      "visibility": "public",
+      "summary": "ขวาช่วงกลาง",
+      "details": "ตำแหน่งอ้างอิง Layout B Revision 05: ขวาช่วงกลาง\n\nพื้นที่ชีวิตนักศึกษาและพบปะ\n\nขนาดและพื้นที่ภายในยังรอตรวจสอบ Greybox",
+      "links": [
+        "caelum-campus-master-plan",
+        "caelum-campus-buildings"
+      ],
+      "updatedAt": "2026-12-31T17:00:00+07:00"
+    },
+    {
+      "id": "caelum-campus-b08",
+      "sectionId": "caelum-campus",
+      "title": "B08 — หอพัก",
+      "status": "canon",
+      "visibility": "public",
+      "summary": "เหนือสุด",
+      "details": "ตำแหน่งอ้างอิง Layout B Revision 05: เหนือสุด\n\nพักผ่อนและจบวัน\n\nขนาดและพื้นที่ภายในยังรอตรวจสอบ Greybox",
+      "links": [
+        "caelum-campus-master-plan",
+        "caelum-campus-buildings"
+      ],
+      "updatedAt": "2026-12-31T17:00:00+07:00"
+    },
+    {
+      "id": "caelum-campus-b09",
+      "sectionId": "caelum-campus",
+      "title": "B09 — สำนักงานอาจารย์",
+      "status": "canon",
+      "visibility": "public",
+      "summary": "ฝั่งซ้าย ใกล้ห้องสมุด",
+      "details": "ตำแหน่งอ้างอิง Layout B Revision 05: ฝั่งซ้าย ใกล้ห้องสมุด\n\nอาจพบอาจารย์ช่วงกลางวัน\n\nขนาดและพื้นที่ภายในยังรอตรวจสอบ Greybox",
+      "links": [
+        "caelum-campus-master-plan",
+        "caelum-campus-buildings"
+      ],
+      "updatedAt": "2026-12-31T17:00:00+07:00"
+    },
+    {
+      "id": "caelum-campus-b10",
+      "sectionId": "caelum-campus",
+      "title": "B10 — ห้องพยาบาล",
+      "status": "canon",
+      "visibility": "public",
+      "summary": "ซ้ายด้านหน้า",
+      "details": "ตำแหน่งอ้างอิง Layout B Revision 05: ซ้ายด้านหน้า\n\nสำรองสำหรับเนื้อเรื่องหรือเควส ยังไม่ล็อก Gameplay\n\nขนาดและพื้นที่ภายในยังรอตรวจสอบ Greybox",
+      "links": [
+        "caelum-campus-master-plan",
+        "caelum-campus-buildings"
+      ],
+      "updatedAt": "2026-12-31T17:00:00+07:00"
+    },
+    {
+      "id": "caelum-campus-b11",
+      "sectionId": "caelum-campus",
+      "title": "B11 — ศูนย์รักษาความปลอดภัย",
+      "status": "canon",
+      "visibility": "public",
+      "summary": "ขวาด้านหน้า",
+      "details": "ตำแหน่งอ้างอิง Layout B Revision 05: ขวาด้านหน้า\n\nสำรองสำหรับเนื้อเรื่อง ยังไม่ล็อก Gameplay\n\nขนาดและพื้นที่ภายในยังรอตรวจสอบ Greybox",
+      "links": [
+        "caelum-campus-master-plan",
+        "caelum-campus-buildings"
+      ],
       "updatedAt": "2026-12-31T17:00:00+07:00"
     }
   ]
