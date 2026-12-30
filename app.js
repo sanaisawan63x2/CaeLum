@@ -1177,11 +1177,13 @@
       return;
     }
     const mapFigure=entry.id==="caelum-bang-bua-map" ? '<figure class="location-map"><img src="assets/caelum-bang-bua-map.svg" alt="ผังตั้งต้น แสดง CaeLum ถนนหน้าเมือง รางรถไฟฟ้ายกระดับ สถานีบางบัว บันไดลง และทางข้ามเข้าสู่ประตูหลัก"><figcaption>จุดยืนยันของผัง: สถานีบางบัว → บันไดลง → ทางเท้า → ทางข้ามถนน → ประตูหลัก</figcaption></figure>' : "";
+    const campusNames=["อาคารเรียน A","อาคารเรียน B","ห้องสมุด","อาคารบริหาร","อาคารฝึกเวท","อาคารวิจัย","Student Commons","หอพัก","สำนักงานอาจารย์","ห้องพยาบาล","รักษาความปลอดภัย"];
+    const campusFigure=(["caelum-university","caelum-main-gate","caelum-bang-bua-map","caelum-campus-master-plan","caelum-campus-buildings","dev-game-campus-production"].includes(entry.id)||entry.sectionId==="caelum-campus") ? '<figure class="location-map"><a href="assets/caelum-campus-rev05.svg" target="_blank" rel="noopener"><img src="assets/caelum-campus-rev05.svg" alt="ผังมหาวิทยาลัย CaeLum Revision 05 อาคาร B01 ถึง B11" loading="lazy"></a><figcaption>Layout B — Revision 05 · 300 × 400 ม. · คลิกภาพเพื่อเปิดผังเต็ม</figcaption><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;padding:12px;text-align:left;font-size:.85rem">'+campusNames.map((name,i)=>'<span>B'+String(i+1).padStart(2,"0")+' — '+esc(name)+'</span>').join("")+'</div></figure>' : "";
     content.innerHTML =
       '<div class="section-page-nav article-page-nav">' + pageBackHtml("section",entry.sectionId) + '<div class="breadcrumbs article-breadcrumbs">' + breadcrumbsHtml(entry.sectionId) + '<span class="sep">/</span><span>' + esc(entry.title) + '</span></div></div>' + authorStripHtml(entry.sectionId) +
       '<article class="reader-article"><header class="reader-article-head"><p class="reader-category">' + esc(section ? section.readerLabel || section.name : "CaeLum") + '</p>' +
       (entry.kicker ? '<p class="reader-kicker">' + esc(entry.kicker) + '</p>' : '') + '<h1>' + esc(entry.title) + '</h1><p class="reader-lead">' + esc(entry.summary || "") + '</p></header>' +
-      mapFigure +
+      mapFigure + campusFigure +
       '<section class="reader-body' + ((developerCombat||hasHeadings) ? ' dev-spec-body' : '') + '">' + ((developerCombat||hasHeadings) ? developerSpecHtml(entry.details || "—",entry.id) : proseHtml(entry.details || "—",entry.id)) + '</section>' +
       (entry.publicKnowledge ? '<section class="reader-section"><h2>สิ่งที่คนในโลกรับรู้</h2><div class="reader-section-copy">' + proseHtml(entry.publicKnowledge,entry.id) + '</div></section>' : '') +
       (authorMode && entry.storyUse ? '<section class="reader-section author-reader-section"><h2>ใช้กับเนื้อเรื่องอย่างไร</h2><div class="reader-section-copy">' + proseHtml(entry.storyUse,entry.id) + '</div></section>' : '') +
