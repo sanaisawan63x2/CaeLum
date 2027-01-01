@@ -1,6 +1,7 @@
 (() => {
   "use strict";
 
+  const records = window.CaeLumRecords;
   const CONFIG = {
     owner: "sanaisawan63x2",
     repo: "CaeLum",
@@ -40,7 +41,7 @@
 
   const SIDEBAR_MIN = 260;
   const SIDEBAR_MAX = 560;
-  const SIDEBAR_DEFAULT = 320;
+  const SIDEBAR_DEFAULT = 280;
   let sidebarWidth = Number(localStorage.getItem("caelum_sidebar_width") || SIDEBAR_DEFAULT);
 
   function clampSidebarWidth(value) {
@@ -90,7 +91,7 @@
   function sectionById(id) { return db.sections.find(x => x.id === id) || null; }
   function entryById(id) { return db.entries.find(x => x.id === id) || null; }
   function chapterById(id) { return (db.novel.chapters || []).find(x => x.id === id) || null; }
-  function isVisible(item) { return authorMode || item.visibility !== "author-only"; }
+  function isVisible(item) { if(!item)return false; if(authorMode)return true; if(item.visibility==="author-only")return false; const parent=item.sectionId||item.parentId; return !parent||ancestorChain(parent).every(s=>s.visibility!=="author-only"); }
   function visibleSections() { return db.sections.filter(isVisible); }
   function visibleEntries() { return db.entries.filter(isVisible); }
   function visibleChapters() {
@@ -127,7 +128,7 @@
     while (changed) {
       changed = false;
       for (const s of visibleSections()) {
-        if (s.parentId && ids.has(s.parentId) && !ids.has(s.id)) {
+        if ((s.parentId && ids.has(s.parentId) || (s.secondaryParentIds||[]).some(p=>ids.has(p))) && !ids.has(s.id)) {
           ids.add(s.id);
           changed = true;
         }
@@ -196,15 +197,20 @@
     $("topbarContext").textContent = label || "หน้าหลัก";
   }
 
+  function safeDecode(s){try{return decodeURIComponent(s)}catch{return s}}
   function route() {
     const raw = location.hash.replace(/^#/,"");
     if (!raw || raw === "home") return {type:"home"};
     if (raw === "novel") return {type:"novel"};
     if (raw === "all") return {type:"all"};
     if (raw === "design") return {type:"design"};
+    if (raw === "sources") return {type:"sources"};
+    if (raw === "database" || raw === "database/monsters") return {type:"database",id:"monsters"};
+    if (raw.startsWith("monster/")) return {type:"monster",id: safeDecode(raw.slice(8))};
+    if (raw.startsWith("search/")) return {type:"search",id:safeDecode(raw.slice(7))};
     const parts = raw.split("/");
     const type = parts.shift();
-    const id = decodeURIComponent(parts.join("/"));
+    const id = safeDecode(parts.join("/"));
     if (type === "chapter" && chapterById(id)) return {type:type,id:id};
     if (type === "section" && sectionById(id)) return {type:type,id:id};
     if (type === "entry" && entryById(id)) return {type:type,id:id};
@@ -225,6 +231,7 @@
     if (type === "novel") next = "#novel";
     else if (type === "all") next = "#all";
     else if (type === "design") next = "#design";
+    else if (type === "sources") next = "#sources";
     else if (id) next = "#" + type + "/" + encodeURIComponent(id);
 
     if (searchQuery) { searchQuery=""; syncSearchInputs(""); }
@@ -237,7 +244,7 @@
     if (location.hash === next) renderAll();
     else location.hash = next;
     document.body.classList.remove("nav-open");
-    window.scrollTo({top:0,behavior:"smooth"});
+
   }
 
   function goBack(fallbackType="all",fallbackId=null) {
@@ -248,7 +255,7 @@
         closeGlossaryPopover();
         location.hash = previous;
         document.body.classList.remove("nav-open");
-        window.scrollTo({top:0,behavior:"smooth"});
+    
         return;
       }
     }
@@ -289,7 +296,7 @@
     const roots = childrenOf(null);
     return ROOT_GROUPS.map(group => ({
       ...group,
-      sections: roots.filter(section => (section.group || "other") === group.id)
+      sections: roots.filter(section => (ROOT_GROUPS.some(g=>g.id===section.group)?section.group:"other") === group.id)
     })).filter(group => group.sections.length);
   }
 
@@ -374,38 +381,15 @@
         '</div>';
     }
 
-    const workspace=currentWorkspace();
-    html += workspaceSwitchHtml(workspace);
-    if(workspace==="design") {
-      html += navSimple("design","▤","สารบัญระบบเกม",r.type==="design");
-      const game=sectionById("dev-game");
-      const combat=sectionById("dev-combat");
-      if(game) {
-        html += '<button class="nav-index-link" data-section-go="dev-game" type="button">Game Design · '+countUnder("dev-game")+' เรื่อง</button>';
-        designGroups().forEach((group,i)=>{
-          const key="design-"+i;
-          const active=group.sections.some(s=>s.id===activeSection);
-          const open=openRootGroups.has(key)||(active&&!closedRootGroups.has(key));
-          html += '<button class="nav-group-toggle" data-group-toggle="'+key+'" aria-expanded="'+open+'" type="button"><span>'+esc(group.label)+'</span><span>'+ (open?"−":"+") +'</span></button>';
-          if(open) group.sections.forEach(s=>{const doc=entriesIn(s.id,false)[0];html+=doc?'<button type="button" class="nav-doc-link'+(s.id===activeSection?' active':'')+'" data-entry-go="'+esc(doc.id)+'">'+esc(s.readerLabel||s.name)+'</button>':navSectionNode(s,activeSection,0);});
-        });
-      }
-      if(combat) {
-        html += '<button class="nav-index-link" data-section-go="dev-combat" type="button">Combat Specification · '+countUnder("dev-combat")+' เรื่อง</button>';
-        const isCombat=activeSection&&rootOf(activeSection)?.id==="dev-combat";
-        const open=openRootGroups.has("combat")||(isCombat&&!closedRootGroups.has("combat"));
-        html += '<button type="button" class="nav-group-toggle" data-group-toggle="combat" aria-expanded="'+!!open+'"><span>รายละเอียดระบบต่อสู้</span><span>'+(open?"−":"+")+'</span></button>';
-        if(open) childrenOf("dev-combat").forEach(s=>{const doc=entriesIn(s.id,false)[0];if(doc)html+='<button type="button" class="nav-doc-link'+(s.id===activeSection?' active':'')+'" data-entry-go="'+esc(doc.id)+'">'+esc(s.readerLabel||s.name)+'</button>';});
-      }
-    } else {
-      html += navSimple("all","☰","สารบัญ World Bible",r.type==="all");
-      groupedRootSections().filter(group=>group.id!=="dev").forEach(group=>{
-        const activeRoot=activeSection&&rootOf(activeSection);
-        const open=openRootGroups.has(group.id)||(!closedRootGroups.has(group.id)&&group.sections.some(s=>activeRoot&&s.id===activeRoot.id));
-        html += '<button class="nav-group-toggle" data-group-toggle="'+esc(group.id)+'" type="button" aria-expanded="'+!!open+'"><span>'+esc(group.label)+'</span><span>'+(open?"−":"+")+'</span></button>';
-        if(open) group.sections.forEach(root=>{html+=navSectionNode(root,activeSection,0);});
-      });
-    }
+    html += navSimple("all","▤","สารบัญทั้งหมด",r.type==="all");
+    html += '<div class="wiki-nav-heading">คลังข้อมูลเกม</div>';
+    html += '<a class="wiki-nav-direct'+(["database","monster"].includes(r.type)?' active':'')+'" href="#database/monsters">มอนสเตอร์ <small>Monster Archive</small></a>';
+    groupedRootSections().forEach(group=>{
+      const activeRoot=activeSection&&rootOf(activeSection);
+      const open=openRootGroups.has(group.id)||(!closedRootGroups.has(group.id)&&(!activeRoot||group.sections.some(s=>s.id===activeRoot.id)||group.id==="core"));
+      html += '<button class="nav-group-toggle" data-group-toggle="'+esc(group.id)+'" type="button" aria-expanded="'+!!open+'"><span>'+esc(group.id==="dev"?"ระบบเกมและการพัฒนา":group.label)+'</span><span>'+(open?"−":"+")+'</span></button>';
+      if(open) group.sections.forEach(root=>{html+=navSectionNode(root,activeSection,0);});
+    });
     html += '</div>';
     categoryNav.innerHTML = html;
 
@@ -547,21 +531,25 @@
   function bindWorkspaceLinks() {
     content.querySelectorAll("[data-workspace-go]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.workspaceGo)));
   }
+  function wikiGroupHtml(group) {
+    return '<section class="wiki-group"><h2>'+esc(group.id==="dev"?"ระบบเกมและการพัฒนา":group.label)+'</h2><div class="wiki-group-items">'+group.sections.map(s=>'<a href="#section/'+esc(encodeURIComponent(s.id))+'" class="wiki-topic"><span><strong>'+esc(s.readerLabel||s.name)+'</strong><small>'+countUnder(s.id)+' บทความ</small></span><span aria-hidden="true">›</span></a>').join("")+'</div></section>';
+  }
+  function wikiIndexHtml() {
+    return '<div class="wiki-groups">'+groupedRootSections().map(wikiGroupHtml).join("")+'</div>';
+  }
   function renderHome() {
-    const hero = db.project.assets.bangkokNight || {};
-    const starts = ["overview","magic","caelum","law","society","technology"].map(sectionById).filter(Boolean).filter(isVisible);
-    content.innerHTML =
-      '<section class="hero-cover compact-hero"><div class="cover-image" style="' + styleBg(hero.url) + '"></div><div class="hero-cover-content"><p class="eyebrow">CAE LUM · คลังโลกและเซตติ้ง</p><h1>CaeLum</h1><p class="lead">' + esc(db.project.readerIntro || "") + '</p></div></section>' +
-      archiveStartHtml() + authorStripHtml() + novelHomeSpotlightHtml() +
-      '<div class="section-heading"><div><h2>สำรวจโลก CaeLum</h2><p>เลือกอ่านเฉพาะเรื่องที่สนใจได้ทันที ไม่จำเป็นต้องไล่ตามลำดับ</p></div><button class="button secondary" data-open-wiki type="button">ดูคลังทั้งหมด</button></div>' +
-      '<section class="archive-compact-grid">' + starts.map(archiveChoiceHtml).join("") + '</section>'; 
-    bindWorkspaceLinks();
-    bindSectionCards();
-    const all = content.querySelector("[data-open-wiki]");
-    if (all) all.addEventListener("click",() => navigate("all"));
-    bindAuthorStrip();
-    bindHomeNovelSpotlight();
-    updateTopbar("หน้าหลัก");
+    content.innerHTML='<header class="wiki-home-intro"><div><p class="wiki-overline">CaeLum Wiki</p><h1>สำรวจโลก CaeLum</h1><p>'+esc(db.project.readerIntro||"")+'</p><form id="homeSearchForm" class="wiki-home-search"><input id="homeSearch" type="search" aria-label="ค้นหาข้อมูล" placeholder="ค้นหาเวทมนตร์ สถานที่ ระบบเกม หรือชื่อมอนสเตอร์"><button type="submit">ค้นหา</button></form></div></header>'+
+      authorStripHtml()+novelHomeSpotlightHtml()+
+      '<section class="wiki-feature"><h2>เริ่มต้นสำรวจ</h2><div class="wiki-quick-grid">'+[
+      ["section/overview","โลกของ CaeLum","ประวัติศาสตร์และกฎของโลก"],
+      ["section/caelum","มหาวิทยาลัย","สถานที่ การเรียน และชีวิตนักศึกษา"],
+      ["section/magic","เวทมนตร์","หลักการและศาสตร์เวท"],
+      ["database/monsters","คลังมอนสเตอร์","รายชื่อและข้อมูลจากฐานข้อมูลเกม"],
+      ["design","คู่มือระบบเกม","การเล่น การต่อสู้ และ Co-op"],
+      ["sources","แหล่งข้อมูล","ข้อมูลต้นฉบับและลิงก์อ้างอิง"]
+    ].map(([path,title,desc])=>'<a class="wiki-quick" href="#'+path+'"><strong>'+title+'</strong><small>'+desc+'</small><span aria-hidden="true">→</span></a>').join("")+'</div></section><h2 class="wiki-section-title">สารบัญทั้งหมด</h2>'+wikiIndexHtml();
+    $("homeSearchForm").addEventListener("submit",e=>{e.preventDefault();const val=$("homeSearch").value.trim();if(val)navigate("search",val);});
+    bindAuthorStrip();bindHomeNovelSpotlight();updateTopbar("หน้าหลัก");
   }
 
   function readProgressMap() {
@@ -1019,46 +1007,30 @@
     return esc(raw.slice(0,best.index)) + '<button class="glossary-term" data-wiki-glossary="' + esc(best.id) + '" type="button">' + esc(raw.slice(best.index,best.index+best.length)) + '</button>' + esc(raw.slice(best.index+best.length)).replace(/\n/g,"<br>");
   }
 
+  function wikiStatus(e){return e.status?'<span class="wiki-data-status" data-status="'+esc(e.status)+'">'+esc(({canon:"Canon",draft:"Draft",idea:"Idea"})[e.status]||e.status)+'</span>':"";}
+  function wikiSectionGroup(section) {
+    const entries=entriesIn(section.id,false).slice().sort((a,b)=>(Number(a.sort)||100000)-(Number(b.sort)||100000)||String(a.title).localeCompare(String(b.title),"th"));
+    return '<section class="wiki-section-group" id="group-'+esc(section.id)+'"><h2><a href="#section/'+esc(encodeURIComponent(section.id))+'">'+esc(section.readerLabel||section.name)+'</a></h2>'+
+      (section.description?'<p class="wiki-section-description">'+esc(section.description)+'</p>':'')+
+      entries.map(e=>'<article class="wiki-entry-row"><a class="wiki-entry-title" href="#entry/'+esc(encodeURIComponent(e.id))+'">'+esc(isCharacterSection(e.sectionId)?characterDisplayName(e):e.title)+' <span aria-hidden="true">↗</span></a>'+wikiStatus(e)+'<p>'+esc(e.summary||"")+'</p>'+
+      '<details class="wiki-inline-reading"><summary>อ่านรายละเอียดในหน้านี้</summary><div class="wiki-inline-body">'+((isDeveloperCombatEntry(e)||/(^|\n)## /.test(String(e.details||"")))?developerSpecHtml(e.details||"—",e.id):proseHtml(e.details||"—",e.id))+
+      (e.publicKnowledge?'<h3>สิ่งที่คนในโลกรับรู้</h3>'+proseHtml(e.publicKnowledge,e.id):'')+'<p><a href="#entry/'+esc(encodeURIComponent(e.id))+'">เปิดบทความพร้อมรูปภาพและข้อมูลที่เกี่ยวข้อง →</a></p></div></details></article>').join("")+
+      (!entries.length?'<p class="wiki-muted">ยังไม่มีบทความโดยตรงในหมวดนี้</p>':'')+'</section>';
+  }
   function renderSection(id) {
     const section=sectionById(id);
-    if (!section || !isVisible(section)) return navigate("all");
-    if(id==="dev-game"||id==="dev-combat") return renderDesign(id);
-    const asset=assetFor(section);
-    const kids=childrenOf(id);
-    const entries=entriesIn(id,false).sort((a,b)=>{
-      const aSort=Number.isFinite(Number(a.sort))?Number(a.sort):100000;
-      const bSort=Number.isFinite(Number(b.sort))?Number(b.sort):100000;
-      return aSort-bSort || String(a.title).localeCompare(String(b.title),"th");
-    });
-
-    if (kids.length) {
-      content.innerHTML =
-        '<section class="section-landing">' +
-          '<div class="section-page-nav">' + pageBackHtml(section.parentId ? "section" : "all",section.parentId || null) + '<div class="breadcrumbs section-landing-breadcrumbs">' + breadcrumbsHtml(id) + '</div></div>' +
-          '<div class="section-landing-copy"><p class="eyebrow">หมวดข้อมูล</p><h1>' + esc(section.readerLabel || section.name) + '</h1><p>' + esc(section.description || "") + '</p></div>' +
-          '<div class="section-choice-head"><div><h2>เลือกหัวข้อ</h2><p>เลือกเรื่องที่ต้องการอ่านต่อจากด้านล่าง</p></div><span>' + kids.length + ' หัวข้อ</span></div>' +
-          '<div class="section-choice-list">' + kids.map(subsectionChoiceHtml).join("") + '</div>' +
-          (entries.length ? '<div class="section-direct"><div class="section-choice-head compact"><div><h2>ข้อมูลทั่วไป</h2><p>ข้อมูลที่อยู่ในหมวดนี้โดยตรง</p></div><span>' + entries.length + ' เรื่อง</span></div><section class="library-list">' + entries.map(entryCardHtml).join("") + '</section></div>' : '') +
-          (authorMode ? '<div class="section-actions section-landing-actions"><button class="button secondary" data-edit-section type="button">แก้หมวดนี้</button></div>' : '') +
-        '</section>';
-    } else {
-      content.innerHTML =
-        '<div class="section-page-nav standalone">' + pageBackHtml(section.parentId ? "section" : "all",section.parentId || null) + '<div class="breadcrumbs">' + breadcrumbsHtml(id) + '</div></div>' +
-        '<section class="section-hero simple-section-hero"><div class="section-hero-bg" style="' + styleBg(asset.url) + '"></div><div class="section-hero-content"><h1>' + esc(section.readerLabel || section.name) + '</h1><p>' + esc(section.description || "") + '</p>' +
-        (authorMode ? '<div class="section-actions"><button class="button secondary" data-edit-section type="button">แก้หมวดนี้</button></div>' : '') + '</div></section>' +
-        authorStripHtml(id) +
-        (entries.length ? '<div class="reader-heading"><div><h2>ข้อมูลในหมวดนี้</h2><p>' + entries.length + ' รายการ</p></div></div><section class="library-list">' + entries.map(entryCardHtml).join("") + '</section>' : '') +
-        (!entries.length ? '<div class="empty-state">หมวดนี้ยังไม่มีข้อมูล</div>' : '');
-    }
-
-    bindBreadcrumbs();
-    bindPageBack();
-    bindAuthorStrip();
-    content.querySelectorAll("[data-section-jump]").forEach(btn => btn.addEventListener("click",() => navigate("section",btn.dataset.sectionJump)));
-    content.querySelectorAll("[data-entry-card]").forEach(card => card.addEventListener("click",() => navigate("entry",card.dataset.entryCard)));
-    const edit=content.querySelector("[data-edit-section]");
-    if(edit) edit.addEventListener("click",() => openSectionEditor(id));
-    updateTopbar(section.readerLabel || section.name);
+    if(!section||!isVisible(section))return navigate("all");
+    const ids=descendantSectionIds(id);
+    const ordered=[section,...visibleSections().filter(s=>s.id!==id&&ids.has(s.id)).sort((a,b)=>(Number(a.sort)||0)-(Number(b.sort)||0))];
+    const extra=id==="monsters"?'<a class="wiki-inline-link" href="#database/monsters">เปิด Monster Archive — รายชื่อและข้อมูลการต่อสู้ →</a>':"";
+    content.innerHTML='<div class="wiki-breadcrumb">'+breadcrumbsHtml(id)+'</div><header class="wiki-page-head"><h1>'+esc(section.readerLabel||section.name)+'</h1><p>'+esc(section.description||"")+'</p>'+extra+'</header>'+authorStripHtml(id)+
+      (authorMode?'<button class="button secondary" data-edit-section type="button">แก้หมวดนี้</button>':'')+
+      '<div class="wiki-reading-layout"><div class="wiki-section-content">'+ordered.map(wikiSectionGroup).join("")+'</div><aside class="wiki-toc-rail"><details open><summary>ในหน้านี้</summary>'+ordered.map(s=>'<button type="button" data-jump-group="'+esc(s.id)+'">'+esc(s.readerLabel||s.name)+'</button>').join("")+'</details></aside></div>';
+    bindBreadcrumbs();bindAuthorStrip();
+    content.querySelectorAll("[data-jump-group]").forEach(b=>b.onclick=()=>document.getElementById("group-"+b.dataset.jumpGroup)?.scrollIntoView({block:"start"}));
+    content.querySelectorAll("[data-wiki-glossary]").forEach(b=>b.onclick=()=>navigate("entry",b.dataset.wikiGlossary));
+    const edit=content.querySelector("[data-edit-section]");if(edit)edit.onclick=()=>openSectionEditor(id);
+    updateTopbar(section.readerLabel||section.name);
   }
 
   function relationTarget(value) {
@@ -1149,12 +1121,14 @@
   function bindArticleContents() {
     const body=content.querySelector(".reader-body");
     if(!body)return;
-    const headings=Array.from(body.querySelectorAll("h2"));
-    if(headings.length<3)return;
+    const headings=Array.from(content.querySelectorAll(".reader-body h2,.reader-section h2,.reader-related h2"));
+    if(headings.length<2)return;
     const toc=document.createElement("details");
-    toc.className="article-toc";
+    toc.className="article-toc wiki-article-toc";
+    toc.open=true;
     toc.innerHTML='<summary>สารบัญบทความ <small>'+headings.length+' หัวข้อ</small></summary><div>'+headings.map((h,i)=>'<button type="button" data-toc-index="'+i+'">'+esc(h.textContent)+'</button>').join("")+'</div>';
     body.before(toc);
+    const article=body.closest(".reader-article");if(article){const layout=document.createElement("div");layout.className="wiki-full-article";article.before(layout);layout.append(article,toc);}
     toc.querySelectorAll("[data-toc-index]").forEach(b=>b.addEventListener("click",()=>headings[Number(b.dataset.tocIndex)].scrollIntoView({behavior:"smooth",block:"start"})));
   }
   function renderEntry(id) {
@@ -1188,7 +1162,7 @@
     const campusFigure=(campusIndex>=0||["caelum-university","caelum-main-gate","caelum-bang-bua-map","caelum-campus-master-plan","caelum-campus-buildings","dev-game-campus-production"].includes(entry.id)||entry.sectionId==="caelum-campus") ? '<figure class="location-map">'+campusCrop+campusFull+'<figcaption>'+(campusIndex>=0?'กรอบสีน้ำเงิน = B'+campusMatch[1]+' '+esc(campusNames[campusIndex])+' บนผังมหาวิทยาลัย':'ผังมหาวิทยาลัย CaeLum — Revision 07 / Greybox V2 · ผังประมาณจากภาพ Unity')+' · คลิกเพื่อเปิดต้นฉบับ</figcaption><p style="text-align:center;font-size:.85rem"><a href="assets/caelum-campus-rev07.svg" target="_blank" rel="noopener">เปิดผังต้นแบบล่าสุด Revision 07</a></p></figure>' : "";
     content.innerHTML =
       '<div class="section-page-nav article-page-nav">' + pageBackHtml("section",entry.sectionId) + '<div class="breadcrumbs article-breadcrumbs">' + breadcrumbsHtml(entry.sectionId) + '<span class="sep">/</span><span>' + esc(entry.title) + '</span></div></div>' + authorStripHtml(entry.sectionId) +
-      '<article class="reader-article"><header class="reader-article-head"><p class="reader-category">' + esc(section ? section.readerLabel || section.name : "CaeLum") + '</p>' +
+      '<article class="reader-article"><header class="reader-article-head"><p class="reader-category">' + esc(section ? section.readerLabel || section.name : "CaeLum") + ' '+wikiStatus(entry)+'</p>' +
       (entry.kicker ? '<p class="reader-kicker">' + esc(entry.kicker) + '</p>' : '') + '<h1>' + esc(entry.title) + '</h1><p class="reader-lead">' + esc(entry.summary || "") + '</p></header>' +
       mapFigure + campusFigure +
       '<section class="reader-body' + ((developerCombat||hasHeadings) ? ' dev-spec-body' : '') + '">' + ((developerCombat||hasHeadings) ? developerSpecHtml(entry.details || "—",entry.id) : proseHtml(entry.details || "—",entry.id)) + '</section>' +
@@ -1234,14 +1208,8 @@
   }
 
   function renderAllTopics() {
-    const groups=groupedRootSections().filter(g=>g.id!=="dev");
-    const entries=visibleEntries().filter(e=>sectionWorkspace(e.sectionId)==="all");
-    content.innerHTML='<div class="archive-page-head"><p class="eyebrow">WORLD BIBLE</p><h1>คลังโลกและเซตติ้ง</h1><p>'+entries.length+' บทความ · เลือกหมวดที่สนใจ หรือค้นหาจากทุกบทความ</p><button class="button secondary" data-workspace-go="design" type="button">ไป Game Design →</button></div>'+authorStripHtml()+
-      '<div class="archive-group-grid">'+groups.map(group=>'<section class="archive-compact-group"><h2>'+esc(group.label)+'</h2><p>'+esc(group.description)+'</p><div class="archive-compact-list">'+group.sections.map(archiveChoiceHtml).join("")+'</div></section>').join("")+'</div>';
-    bindWorkspaceLinks();
-    bindSectionCards();
-    bindAuthorStrip();
-    updateTopbar("World Bible");
+    content.innerHTML='<header class="wiki-page-head"><h1>สารบัญ CaeLum</h1><p>ข้อมูลโลกและการพัฒนาเกมทั้งหมดในที่เดียว</p><a class="wiki-inline-link" href="#database/monsters">คลังข้อมูลมอนสเตอร์ →</a></header>'+authorStripHtml()+wikiIndexHtml();
+    bindAuthorStrip();updateTopbar("สารบัญทั้งหมด");
   }
 
   function renderSearch(query) {
@@ -1253,7 +1221,7 @@
       if(!terms.every(term=>(t+" "+s+" "+b).includes(term)))return -1;
       return (t===q?100:t.includes(q)?55:0)+terms.reduce((n,term)=>n+(t.includes(term)?16:s.includes(term)?7:1),0)+(s.includes(q)?10:0);
     }
-    function add(item,body){const n=score(item.title,item.text,body);if(n>=0)items.push({...item,score:n});}
+    function add(item,body){const n=score(item.title,item.text,[item.id,body].join(" "));if(n>=0)items.push({...item,score:n});}
     visibleChapters().forEach(ch=>add({type:"chapter",id:ch.id,title:"ตอน "+ch.number+" — "+ch.title,text:ch.summary,workspace:"all",label:"นิยาย"},ch.body));
     visibleSections().forEach(s=>add({type:"section",id:s.id,title:s.readerLabel||s.name,text:s.description,workspace:sectionWorkspace(s.id),label:"หมวด"},s.importance));
     visibleEntries().forEach(e=>{
@@ -1262,20 +1230,75 @@
       const secondary=char?characterEnglishName(e):"";
       const sec=sectionById(e.sectionId);
       const workspace=sectionWorkspace(e.sectionId);
-      add({type:"entry",id:e.id,title:title+(secondary?" ("+secondary+")":""),text:e.summary,workspace,label:sec?(sec.readerLabel||sec.name):"บทความ"},[e.kicker,e.details,e.publicKnowledge].concat(authorMode?[e.storyUse,e.continuityNotes,e.openQuestions]:[]).concat(e.tags||[]).join(" "));
+      add({type:"entry",id:e.id,title:title+(secondary?" ("+secondary+")":""),text:e.summary,workspace,label:sec?(sec.readerLabel||sec.name):"บทความ"},[e.kicker,e.details,e.publicKnowledge,e.glossaryTerms,e.links].concat(authorMode?[e.storyUse,e.continuityNotes,e.openQuestions]:[]).concat(e.tags||[]).join(" "));
     });
-    const counts={all:items.length,world:items.filter(x=>x.workspace==="all").length,design:items.filter(x=>x.workspace==="design").length};
-    const visible=items.filter(x=>searchScope==="all"||x.workspace===(searchScope==="world"?"all":"design")).sort((a,b)=>b.score-a.score||Number(b.type==="entry")-Number(a.type==="entry")||a.title.localeCompare(b.title,"th"));
-    content.innerHTML='<div class="search-head"><p class="eyebrow">ค้นหา</p><h1>ผลการค้นหา “'+esc(query)+'”</h1><p>พบ '+visible.length+' รายการ · เรียงตามความเกี่ยวข้อง</p></div><div class="search-scope" aria-label="กรองผลการค้นหา">'+[["all","ทั้งหมด"],["world","World Bible"],["design","Game Design"]].map(([id,label])=>'<button type="button" data-search-scope="'+id+'" class="'+(searchScope===id?"is-active":"")+'" aria-pressed="'+(searchScope===id)+'">'+label+' <small>'+counts[id]+'</small></button>').join("")+'</div><section class="search-results">'+
-      (visible.length?visible.map(item=>'<button type="button" class="search-result" data-search-type="'+item.type+'" data-search-id="'+esc(item.id)+'"><div class="search-copy"><small class="result-path">'+(item.workspace==="design"?"GAME DESIGN":"WORLD BIBLE")+' · '+esc(item.label)+'</small><h3>'+esc(item.title)+'</h3><p>'+esc(item.text||"")+'</p></div><span class="search-type" aria-hidden="true">→</span></button>').join(""):'<div class="empty-state">ยังไม่พบข้อมูลที่ตรงกับคำค้นนี้</div>')+'</section>';
+    records.state.rows.forEach(row=>add({type:"monster",id:row.MonsterID,title:row.MonsterName+" · "+row.MonsterID,text:row.Description,workspace:"database",label:"Monster Archive"},Object.values(row).join(" ")));
+    const counts={database:items.filter(x=>x.workspace==="database").length,all:items.length,world:items.filter(x=>x.workspace==="all").length,design:items.filter(x=>x.workspace==="design").length};
+    const visible=items.filter(x=>searchScope==="all"||x.workspace===(searchScope==="world"?"all":searchScope)).sort((a,b)=>b.score-a.score||Number(b.type==="entry")-Number(a.type==="entry")||a.title.localeCompare(b.title,"th"));
+    content.innerHTML='<div class="search-head"><p class="eyebrow">ค้นหา</p><h1>ผลการค้นหา “'+esc(query)+'”</h1><p>พบ '+visible.length+' รายการ · เรียงตามความเกี่ยวข้อง</p></div><div class="search-scope" aria-label="กรองผลการค้นหา">'+[["all","ทั้งหมด"],["world","โลกและเนื้อเรื่อง"],["design","ระบบเกม"],["database","ฐานข้อมูล"]].map(([id,label])=>'<button type="button" data-search-scope="'+id+'" class="'+(searchScope===id?"is-active":"")+'" aria-pressed="'+(searchScope===id)+'">'+label+' <small>'+counts[id]+'</small></button>').join("")+'</div><section class="search-results">'+
+      (visible.length?visible.map(item=>'<a class="search-result" href="#'+item.type+'/'+esc(encodeURIComponent(item.id))+'"><div class="search-copy"><small class="result-path">'+(item.workspace==="design"?"ระบบเกม":item.workspace==="database"?"ฐานข้อมูล":"โลกและเนื้อเรื่อง")+' · '+esc(item.label)+'</small><h3>'+esc(item.title)+'</h3><p>'+esc(item.text||"")+'</p></div><span class="search-type" aria-hidden="true">→</span></a>').join(""):'<div class="empty-state">ยังไม่พบข้อมูลที่ตรงกับคำค้นนี้</div>')+'</section>'+((records.state.status==="loading"||records.state.status==="error")?'<p class="wiki-muted">'+(records.state.status==="loading"?"กำลังโหลดข้อมูลมอนสเตอร์…":"ฐานข้อมูลมอนสเตอร์ยังโหลดไม่สำเร็จ ผลค้นหาส่วนนี้อาจไม่ครบ")+'</p>':"");
     content.querySelectorAll("[data-search-scope]").forEach(b=>b.addEventListener("click",()=>{searchScope=b.dataset.searchScope;renderSearch(query);}));
-    content.querySelectorAll("[data-search-id]").forEach(row=>row.addEventListener("click",()=>navigate(row.dataset.searchType,row.dataset.searchId)));
+    content.querySelectorAll(".search-result[href]").forEach(row=>row.addEventListener("click",e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();const [type,...parts]=row.getAttribute("href").slice(1).split("/");navigate(type,safeDecode(parts.join("/")));}));
     updateTopbar("ค้นหา");
   }
 
+  let databaseFilter={query:"",tier:"",type:""};
+  function sourceStatus(){
+    const st=records.state;
+    if(st.status==="loading")return "กำลังโหลดข้อมูล…";
+    if(st.status==="error")return "โหลดไม่สำเร็จ: "+st.error+(st.updatedAt?" · แสดงข้อมูลครั้งล่าสุด":" · ตรวจลิงก์เผยแพร่");
+    if(st.status==="ready")return st.rows.length+" รายการ · อัปเดต "+st.updatedAt.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"});
+    return "รอโหลดข้อมูล";
+  }
+  function recordProfile(row) {
+    const meta=[row.MonsterTier,row.MonsterType,row.MovementType].filter(Boolean);
+    const fields=[["MaxHP","HP สูงสุด"],["MoveSpeed (m/s)","ความเร็ว (m/s)"],["DetectionRange (m)","ระยะตรวจจับ (m)"],["ChaseRange (m)","ระยะไล่ตาม (m)"]];
+    let ref="";
+    if(row.Reference){try{const u=new URL(row.Reference);if(!["https:","http:"].includes(u.protocol))throw Error();ref='<a class="wiki-inline-link" href="'+esc(u.href)+'" target="_blank" rel="noopener noreferrer">เปิดแหล่งอ้างอิง ↗</a>';}catch{ref='<p class="wiki-record-description">'+esc(row.Reference)+'</p>';}}
+    return '<div class="wiki-page-head"><p class="wiki-overline">'+esc(row.MonsterID)+'</p><h1>'+esc(row.MonsterName)+'</h1><div class="wiki-chips">'+meta.map(x=>'<span>'+esc(x)+'</span>').join("")+'</div></div><section class="wiki-record-panel"><h2>รายละเอียด</h2><p class="wiki-record-description">'+esc(row.Description||"ยังไม่ได้ระบุ")+'</p></section><section class="wiki-record-panel"><h2>ข้อมูลการต่อสู้และการเคลื่อนที่</h2><dl class="wiki-stats">'+fields.map(([k,label])=>'<div><dt>'+label+'</dt><dd>'+esc(row[k]||"—")+'</dd></div>').join("")+'</dl></section>'+(ref?'<section class="wiki-record-panel"><h2>แหล่งอ้างอิง</h2>'+ref+'</section>':"");
+  }
+  function databaseSettingsHtml(){
+    return '<details class="wiki-db-settings"><summary>แหล่งข้อมูลและการตั้งค่า</summary><p>ฐานข้อมูลนี้อ่านจาก Monster Database ที่เผยแพร่แบบ CSV เท่านั้น ไม่ได้เผยแพร่แท็บอื่น ลิงก์ที่เปลี่ยนจะบันทึกในเบราว์เซอร์นี้</p><label for="dbSource">Published CSV URL</label><input type="url" id="dbSource" value="'+esc(records.state.source)+'"><div class="wiki-db-actions"><button class="button primary" id="dbConnect" type="button">เชื่อมข้อมูล</button><button class="button secondary" id="dbShare" type="button">คัดลอกลิงก์พร้อมแหล่งข้อมูล</button><a class="wiki-inline-link" href="https://docs.google.com/spreadsheets/d/1KCdmlupo5MnyL9u7cdZOFasQtW1lMnnOjJmLRojcuew/edit#gid=225456301" target="_blank" rel="noopener noreferrer">เปิด Google Sheets ↗</a></div></details>';
+  }
+  function renderDatabase(id,isDetail){
+    if(isDetail){
+      content.innerHTML='<div class="wiki-breadcrumb"><a href="#database/monsters">Monster Archive</a> / '+esc(id)+'</div><div id="databaseResults"></div><p class="wiki-muted" id="databaseStatus" role="status"></p>';
+    }else{
+      content.innerHTML='<div class="wiki-page-head"><p class="wiki-overline">ฐานข้อมูลเกม</p><h1>Monster Archive</h1><p>ค้นหารายชื่อ ระดับ ประเภท และรายละเอียดมอนสเตอร์จากฐานข้อมูลจริง</p><a href="#section/monsters" class="wiki-inline-link">อ่านเรื่องมอนสเตอร์ในโลก CaeLum →</a></div><div class="wiki-tier-grid" id="databaseTiers"></div><div class="wiki-db-toolbar"><input id="dbQuery" type="search" placeholder="ค้นหาชื่อ, ID หรือรายละเอียด" aria-label="ค้นหามอนสเตอร์" value="'+esc(databaseFilter.query)+'"><select id="dbType" aria-label="ประเภทมอนสเตอร์"><option value="">ทุกประเภท</option>'+["Melee","Ranged","Hybrid"].map(type=>'<option '+(databaseFilter.type===type?"selected":"")+'>'+type+'</option>').join("")+'</select><button class="button secondary" id="dbRefresh" type="button">โหลดล่าสุด</button></div><p class="wiki-muted" id="databaseStatus" role="status"></p><div id="databaseResults"></div>'+databaseSettingsHtml();
+      $("dbQuery").oninput=e=>{databaseFilter.query=e.target.value;updateDatabase()};
+      $("dbType").onchange=e=>{databaseFilter.type=e.target.value;updateDatabase()};
+      $("dbRefresh").onclick=()=>records.refresh();
+      $("dbConnect").onclick=async()=>{try{await records.configure($("dbSource").value.trim());}catch(e){toast(e.message,"error")}};
+      $("dbShare").onclick=()=>{const url=new URL(location.href);url.searchParams.set("source",records.state.source);url.hash="database/monsters";copyLink(url.href);};
+    }
+    updateDatabase();updateTopbar(isDetail?"มอนสเตอร์ "+id:"Monster Archive");
+  }
+  function updateDatabase(){
+    const area=$("databaseResults"),status=$("databaseStatus");if(!area||!status)return;
+    const st=records.state,r=route();status.textContent=sourceStatus();
+    if(r.type==="monster"){
+      const row=st.rows.find(x=>x.MonsterID===r.id);
+      area.innerHTML=row?recordProfile(row):'<div class="wiki-empty">'+(st.status==="ready"?"ไม่พบมอนสเตอร์รหัสนี้":st.status==="error"?"ไม่สามารถโหลดข้อมูลมอนสเตอร์":"กำลังโหลดข้อมูล…")+' <a href="#database/monsters">กลับไปคลังมอนสเตอร์</a></div>';return;
+    }
+    const tiers=$("databaseTiers");if(tiers){
+      tiers.innerHTML=[["","ทั้งหมด"],["Normal","Normal"],["Elite","Elite"],["MiniBoss","MiniBoss"],["Boss","Boss"]].map(([tier,label])=>'<button type="button" class="wiki-tier'+(databaseFilter.tier===tier?" selected":"")+'" data-tier="'+tier+'" aria-pressed="'+(databaseFilter.tier===tier)+'"><strong>'+label+'</strong><small>'+(st.updatedAt?(tier?st.rows.filter(x=>x.MonsterTier===tier).length:st.rows.length):"—")+'</small></button>').join("");
+      tiers.querySelectorAll("[data-tier]").forEach(b=>b.onclick=()=>{databaseFilter.tier=b.dataset.tier;updateDatabase()});
+    }
+    const terms=databaseFilter.query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+    const list=st.rows.filter(x=>(!databaseFilter.tier||x.MonsterTier===databaseFilter.tier)&&(!databaseFilter.type||x.MonsterType===databaseFilter.type)&&terms.every(t=>Object.values(x).join(" ").toLocaleLowerCase().includes(t)));
+    area.innerHTML=list.length?'<div class="wiki-record-list">'+list.map(x=>'<a class="wiki-record-row" href="#monster/'+esc(encodeURIComponent(x.MonsterID))+'"><div><small>'+esc(x.MonsterID)+'</small><strong>'+esc(x.MonsterName)+'</strong><p>'+esc(x.Description||"")+'</p></div><span class="wiki-chips">'+[x.MonsterTier,x.MonsterType].filter(Boolean).map(y=>'<span>'+esc(y)+'</span>').join("")+'</span><span aria-hidden="true">›</span></a>').join("")+'</div>':'<div class="wiki-empty">'+(st.status==="error"&&!st.updatedAt?"ยังโหลดฐานข้อมูลไม่ได้ ลองตรวจสอบการเชื่อมต่อด้านล่าง":st.status==="loading"&&!st.updatedAt?"กำลังโหลดข้อมูล…":st.rows.length?"ไม่พบรายการตามตัวกรอง":"ยังไม่มีมอนสเตอร์ที่ระบุชื่อในฐานข้อมูล")+'</div>';
+  }
+  function renderSources(){
+    content.innerHTML='<header class="wiki-page-head"><h1>แหล่งข้อมูลและการอ้างอิง</h1><p>ข้อมูลหน้า Wiki และข้อมูลเกมมีแหล่งต้นฉบับแยกกันเพื่อให้ทีมใช้ข้อมูลล่าสุดจากแหล่งเดียวโดยไม่ต้องคัดลอกซ้ำ</p></header><section class="wiki-record-panel"><h2>World Bible และ Game Design</h2><p>เวอร์ชันข้อมูล '+esc(db.version)+' · JSON ต้นฉบับใช้สำหรับงานพัฒนาและการวิเคราะห์ด้วย AI</p><a class="wiki-inline-link" href="data/world.json" target="_blank" rel="noopener">เปิดไฟล์ world.json ↗</a><p class="wiki-muted">ไฟล์ต้นฉบับอยู่ใน repository สาธารณะ จึงมีข้อมูลผู้แต่งและสปอยล์ด้วย การซ่อนในหน้า Wiki ไม่ใช่การควบคุมสิทธิ์เข้าถึงไฟล์</p></section><section class="wiki-record-panel"><h2>ฐานข้อมูลเกม</h2><p>Monster Archive อ่านข้อมูลจาก CSV ที่เผยแพร่โดยเจ้าของชีต ส่วนข้อมูลเวท ไอเทม ตัวละคร และตารางอื่นยังไม่เชื่อมโดยอัตโนมัติ</p><a class="wiki-inline-link" href="#database/monsters">เปิด Monster Archive →</a> · <a class="wiki-inline-link" href="'+esc(records.state.source)+'" target="_blank" rel="noopener noreferrer">CSV ต้นฉบับ ↗</a></section><section class="wiki-record-panel"><h2>นำข้อมูลไปใช้กับทีมและ ChatGPT</h2><p>กดปุ่มคัดลอกลิงก์ด้านบนของบทความเพื่อแชร์หัวข้อโดยตรง หากต้องการวิเคราะห์ข้อมูลทั้งโลก ให้ส่งลิงก์ JSON ต้นฉบับพร้อมลิงก์ข้อมูลที่เกี่ยวข้อง ระบุสถานะ Canon / Draft และตรวจสอบข้อมูลจากแหล่งล่าสุดก่อนนำไปใช้</p><button class="button secondary" id="copyDataLinks" type="button">คัดลอกลิงก์ต้นฉบับสำหรับ AI</button></section>';
+    $("copyDataLinks").onclick=()=>copyLink("CaeLum Wiki: "+new URL("#home",location.href).href+"\nWorld Bible / Game Design JSON: "+new URL("data/world.json",location.href).href+"\nMonster Database CSV: "+records.state.source+"\nตรวจสถานะ Canon/Draft และอย่าตีความข้อมูลที่ยังไม่กำหนดเป็นข้อยืนยัน");
+    updateTopbar("แหล่งข้อมูลและการอ้างอิง");
+  }
   function renderPage() {
     if(searchQuery.trim()) return renderSearch(searchQuery.trim());
     const r=route();
+    if(r.type==="search"){syncSearchInputs(r.id);return renderSearch(r.id);}
+    if(r.type==="database"||r.type==="monster")return renderDatabase(r.id,r.type==="monster");
+    if(r.type==="sources")return renderSources();
     if(r.type==="home") return renderHome();
     if(r.type==="novel") return renderNovelHome();
     if(r.type==="chapter") return renderChapter(r.id);
@@ -1290,6 +1313,7 @@
     renderNav();
     renderPage();
     setModeUi();
+    document.title=($("topbarContext").textContent||"หน้าหลัก")+" · CaeLum Wiki";
   }
 
   async function loadPublicData() {
@@ -1784,11 +1808,20 @@
   }
 
   function onSearch(value) {
+    if(!value.trim()&&route().type==="search"){navigate("all");return;}
     searchQuery=value;
+    searchScope="all";
     syncSearchInputs(value);
     renderPage();
   }
 
+  function themeUi(){const dark=document.documentElement.dataset.theme==="dark";$("themeButton").textContent=dark?"☀":"☾";$("themeButton").setAttribute("aria-label",dark?"เปลี่ยนเป็นธีมสว่าง":"เปลี่ยนเป็นธีมมืด");}
+  themeUi();
+  $("themeButton").onclick=()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=next;try{localStorage.setItem("caelum_theme",next)}catch{}themeUi();};
+  async function copyLink(value){try{await navigator.clipboard.writeText(value);toast("คัดลอกลิงก์แล้ว","success");}catch{window.prompt("คัดลอกลิงก์",value);}}
+  $("sharePageButton").onclick=()=>{const url=new URL(location.href);if(searchQuery.trim())url.hash="search/"+encodeURIComponent(searchQuery.trim());else if(!url.hash)url.hash="home";if(["database","monster"].includes(route().type))url.searchParams.set("source",records.state.source);copyLink(url.href);};
+  records.subscribe(()=>{const r=route();if(searchQuery||r.type==="search"){renderPage();return;}if(r.type==="database"||r.type==="monster")updateDatabase();});
+  setInterval(()=>{if(!document.hidden)records.refresh()},60000);
   const collapseNavButton = $("collapseNavButton");
   if (collapseNavButton) collapseNavButton.addEventListener("click",() => {
     expandedNav.clear();
@@ -1844,12 +1877,15 @@
     updateEntrySaveState();
   });
   document.querySelectorAll("[data-close]").forEach(btn=>btn.addEventListener("click",()=>$(btn.dataset.close).close()));
+  document.querySelector(".skip-link").onclick=e=>{e.preventDefault();content.focus();};
   $("menuButton").addEventListener("click",()=>document.body.classList.add("nav-open"));
   $("sidebarCloseButton").addEventListener("click",()=>document.body.classList.remove("nav-open"));
   $("mobileBackdrop").addEventListener("click",()=>document.body.classList.remove("nav-open"));
   searchInput.addEventListener("input",e=>onSearch(e.target.value));
   sidebarSearch.addEventListener("input",e=>onSearch(e.target.value));
-  $("refreshButton").addEventListener("click",async()=>{try{if(authorMode)await loadLatestFromGitHub();else await loadPublicData();renderAll();toast("โหลดข้อมูลล่าสุดแล้ว","success");}catch(error){toast(error.message,"error");}});
+  for(const input of [searchInput,sidebarSearch])input.addEventListener("keydown",e=>{if(e.key==="Enter"&&input.value.trim()){e.preventDefault();navigate("search",input.value.trim());}if(e.key==="Escape"){input.blur();document.body.classList.remove("nav-open");}});
+  document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();searchInput.focus();}if(e.key==="Escape")document.body.classList.remove("nav-open");});
+  $("refreshButton").addEventListener("click",async()=>{try{if(authorMode)await loadLatestFromGitHub();else await loadPublicData();records.refresh();renderAll();toast("โหลดข้อมูลล่าสุดแล้ว","success");}catch(error){toast(error.message,"error");}});
   $("adminButton").addEventListener("click",()=>{if(authorMode)return toast("Author Mode เปิดอยู่แล้ว");adminModal.showModal();setTimeout(()=>$("tokenInput").focus(),30);});
   $("loginButton").addEventListener("click",enterAuthorMode);
   $("tokenInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();enterAuthorMode();}});
@@ -1862,16 +1898,19 @@
     if(glossaryPopover && !glossaryPopover.contains(e.target) && !(e.target.closest && e.target.closest("[data-novel-glossary]"))) closeGlossaryPopover();
   });
 
+  let lastRoute=location.hash||"#home";const scrollPositions=new Map();
+  window.addEventListener("scroll",()=>{scrollPositions.set(lastRoute,window.scrollY)},{passive:true});
   window.addEventListener("hashchange",()=>{
     closeGlossaryPopover();
     if(readingScrollHandler){window.removeEventListener("scroll",readingScrollHandler);readingScrollHandler=null;}
-    searchQuery="";syncSearchInputs("");renderAll();
+    searchQuery="";syncSearchInputs("");lastRoute=location.hash||"#home";renderAll();document.body.classList.remove("nav-open");requestAnimationFrame(()=>window.scrollTo({top:scrollPositions.get(lastRoute)||0,behavior:"instant"}));
   });
 
   (async()=>{
     try{
       await loadPublicData();
       renderAll();
+      records.refresh();
       await restoreSession();
     }catch(error){
       content.innerHTML='<div class="empty-state">ไม่สามารถโหลด CaeLum ได้</div>';
