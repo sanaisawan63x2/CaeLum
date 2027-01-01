@@ -23,3 +23,8 @@
 
 ## Validation
 The initial change was validated in Node against all 68 public sections and 134 public entries in world version 126, and against a simulated CSV including quoted text, duplicate IDs, missing headers, blank placeholders, search and profile links. No live sheet data was changed.
+
+
+## Monster profile authoring
+- Monster Database CSV owns Weakness and Resistance (optional headers during publication lag). No Sheets writeback.
+- `data/world.json` stores `monsterProfiles` keyed by MonsterID; profile editor uses existing Author Mode, merges latest world JSON with SHA protection, verifies saved record, and preserves other entries. Images use HTTPS URLs, not uploads. Public repository: all saved lore is public, even if not linked. Alternate CSV sources do not join canonical profiles. Save explicitly commits; no keystroke autosave.

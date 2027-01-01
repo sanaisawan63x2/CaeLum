@@ -83,6 +83,7 @@
     safe.novel.chapters = Array.isArray(safe.novel.chapters) ? safe.novel.chapters : [];
     safe.sections = Array.isArray(safe.sections) ? safe.sections : [];
     safe.entries = Array.isArray(safe.entries) ? safe.entries : [];
+    safe.monsterProfiles = safe.monsterProfiles && typeof safe.monsterProfiles === "object" && !Array.isArray(safe.monsterProfiles) ? safe.monsterProfiles : {};
     safe.schemaVersion = safe.schemaVersion || 4;
     safe.version = Number(safe.version || 1);
     return safe;
@@ -1254,11 +1255,102 @@
   function renderDatabase(){
     const {key,id}=archiveRoute(),cfg=window.CaeLumArchive.configs[key];
     window.CaeLumArchive.makeArchive(content,key,id,{copy:copyLink,error:m=>toast(m,"error")});
+    if(key==="monsters"&&id!==null) renderMonsterLore(id);
     updateTopbar(id?cfg.label+" · "+id:cfg.title);
   }
   function updateDatabase(){
     const {key,id}=archiveRoute();
     window.CaeLumArchive.update(content,key,id);
+    if(key==="monsters"&&id!==null) renderMonsterLore(id);
+  }
+  const monsterLoreFields=[
+    ["Lore","ประวัติและภูมิหลัง"],["HumanOrigin","ตัวตนก่อนกลายพันธุ์"],["HumanTraits","บุคลิก จุดแข็ง และจุดด้อยเดิม"],
+    ["Mutation","การกลายพันธุ์"],["Behavior","พฤติกรรม"],["Habitat","ถิ่นอาศัย"],
+    ["Inspiration","แรงบันดาลใจและแนวคิดการออกแบบ"],["Intelligence","เบาะแสจาก NPC / การสำรวจ"],["Notes","ข้อมูลเพิ่มเติม"],
+    ["ImageURL","URL ภาพโปรไฟล์"],["ConceptArtURL","URL ภาพ Concept Art"]
+  ];
+  function monsterLore(id,source=db){
+    return Object.prototype.hasOwnProperty.call(source.monsterProfiles||{},id)?source.monsterProfiles[id]||{}:{};
+  }
+  function monsterImageURL(value){
+    try{const url=new URL(value,location.href);return value&&url.protocol==="https:"?url.href:"";}catch{return "";}
+  }
+  function renderMonsterLore(id){
+    const panel=content.querySelector(".archive-profile-body");
+    if(!panel||records.state.source!==records.state.schema.defaultSource)return;
+    const row=records.state.rows.find(r=>r.MonsterID===id);
+    if(!row)return;
+    const lore=monsterLore(id);
+    const section=document.createElement("section");
+    section.className="archive-profile-section";
+    section.innerHTML='<h2>เรื่องราวและการออกแบบ</h2><p class="wiki-muted">ข้อมูลจาก CaeLum World Bible · เชื่อมด้วย MonsterID</p>';
+    let count=0;
+    for(const [key,label] of monsterLoreFields){
+      const value=lore[key];
+      if(typeof value!=="string"||!value.trim())continue;
+      if(key.endsWith("URL")){
+        const url=monsterImageURL(value);if(!url)continue;
+        if(key==="ImageURL"){
+          const art=content.querySelector(".archive-profile-header .archive-art");
+          if(art){const img=document.createElement("img");img.src=url;img.alt=row.MonsterName;img.addEventListener("error",()=>img.remove(),{once:true});art.querySelectorAll("img").forEach(x=>x.remove());art.append(img);}
+        }else{
+          const heading=document.createElement("h3");heading.textContent=label;section.append(heading);
+          const img=document.createElement("img");img.src=url;img.alt="Concept Art: "+row.MonsterName;img.loading="lazy";img.style.maxWidth="100%";img.style.height="auto";img.addEventListener("error",()=>img.remove(),{once:true});section.append(img);
+        }
+      }else{
+        const heading=document.createElement("h3");heading.textContent=label;section.append(heading);
+        const p=document.createElement("p");p.className="wiki-record-description";p.style.whiteSpace="pre-wrap";p.textContent=value;section.append(p);
+      }
+      count++;
+    }
+    if(!count){const p=document.createElement("p");p.className="wiki-muted";p.textContent="ยังไม่มีข้อมูลเรื่องราวและการออกแบบ";section.append(p);}
+    if(authorMode){
+      const button=document.createElement("button");button.className="button primary";button.type="button";button.textContent="แก้ไขโปรไฟล์มอนสเตอร์";button.onclick=()=>openMonsterLoreEditor(id,row.MonsterName);section.append(button);
+    }
+    panel.append(section);
+  }
+  function openMonsterLoreEditor(id,name){
+    if(!authorMode||!adminToken)return;
+    if(document.getElementById("monsterLoreEditor"))return;
+    const original=JSON.stringify(monsterLore(id));
+    const dialog=document.createElement("dialog");dialog.id="monsterLoreEditor";
+    dialog.className=editorModal.className;
+    dialog.innerHTML='<form class="modal-card" method="dialog"><header class="modal-header"><div><span class="modal-kicker">MONSTER PROFILE</span><h2>แก้ไข '+esc(name)+' · '+esc(id)+'</h2></div><button class="icon-button" type="button" data-cancel>×</button></header><div class="modal-body form-grid"><p class="wiki-muted span-2">ค่าสถานะ จุดอ่อน และความต้านทานแก้ไขใน Google Sheets เท่านั้น ข้อมูลที่บันทึกที่นี่จะอยู่ใน GitHub สาธารณะ ห้ามใส่ข้อมูลลับหรือสปอยล์ที่ยังไม่พร้อมเผยแพร่</p>'+monsterLoreFields.map(([key,label])=>'<label class="field span-2"><span>'+esc(label)+'</span>'+(key.endsWith("URL")?'<input type="url" name="'+key+'" placeholder="https://…">':'<textarea name="'+key+'" rows="4"></textarea>')+'</label>').join("")+'</div><footer class="modal-footer"><p role="status" class="wiki-muted" data-status></p><div class="button-row"><button class="button secondary" type="button" data-cancel>ยกเลิก</button><button class="button primary" type="submit">บันทึกลง GitHub</button></div></footer></form>';
+    const form=dialog.querySelector("form"),status=dialog.querySelector("[data-status]"),save=form.querySelector('[type="submit"]');
+    for(const [key] of monsterLoreFields)form.elements.namedItem(key).value=monsterLore(id)[key]||"";
+    let busy=false;
+    dialog.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=()=>{if(!busy)dialog.close();});
+    dialog.addEventListener("cancel",e=>{if(busy)e.preventDefault();});
+    dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+    form.onsubmit=async e=>{
+      e.preventDefault();if(busy)return;
+      const next={...monsterLore(id)};
+      for(const [key] of monsterLoreFields){const value=form.elements.namedItem(key).value.trim();if(key.endsWith("URL")&&value&&!/^https:\/\//i.test(value)){status.textContent="URL รูปภาพต้องขึ้นต้นด้วย https://";return;}next[key]=value;}
+      busy=true;save.disabled=true;status.textContent="กำลังบันทึกและตรวจสอบ GitHub…";
+      try{await saveMonsterLore(id,next,original);dialog.close();renderAll();toast("บันทึกโปรไฟล์ลง GitHub แล้ว","success");}
+      catch(error){status.textContent=error.message;}
+      finally{busy=false;save.disabled=false;}
+    };
+    document.body.append(dialog);dialog.showModal();
+  }
+  async function saveMonsterLore(id,next,original){
+    if(!authorMode||!adminToken)throw new Error("ต้องเข้า Author Mode ก่อน");
+    if(!/^M[0-9]+$/.test(id))throw new Error("MonsterID ไม่ถูกต้อง");
+    const remote=await githubFile();
+    const remoteDb=normalizeDb(JSON.parse(base64ToUtf8(remote.content.replace(/\n/g,""))));
+    if(JSON.stringify(monsterLore(id,remoteDb))!==original)throw new Error("โปรไฟล์นี้ถูกแก้ไขจากที่อื่น กรุณาคัดลอกข้อความและโหลดข้อมูลล่าสุดก่อนบันทึก");
+    next.updatedAt=new Date().toISOString();
+    remoteDb.monsterProfiles[id]=next;
+    remoteDb.version=(Number(remoteDb.version)||1)+1;
+    remoteDb.project.updatedAt=next.updatedAt;
+    const response=await fetch("https://api.github.com/repos/"+CONFIG.owner+"/"+CONFIG.repo+"/contents/"+CONFIG.dataPath,{
+      method:"PUT",headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+adminToken,"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},
+      body:JSON.stringify({message:"Update monster profile "+id,content:utf8ToBase64(JSON.stringify(remoteDb,null,2)),sha:remote.sha,branch:CONFIG.branch})
+    });
+    if(!response.ok)throw new Error("GitHub บันทึกไม่สำเร็จ (HTTP "+response.status+") กรุณาตรวจสิทธิ์หรือโหลดข้อมูลล่าสุด");
+    const verified=await githubFile(),verifiedDb=normalizeDb(JSON.parse(base64ToUtf8(verified.content.replace(/\n/g,""))));
+    if(JSON.stringify(monsterLore(id,verifiedDb))!==JSON.stringify(next))throw new Error("ตรวจสอบข้อมูลหลังบันทึกไม่ตรง กรุณาโหลดล่าสุด");
+    db=verifiedDb;remoteSha=verified.sha;updateVersion();
   }
   function renderSources(){
     const links=Object.values(records.sources).map(st=>'<li><a class="wiki-inline-link" href="'+esc(st.source)+'" target="_blank" rel="noopener noreferrer">'+esc(st.schema.label)+' · CSV ↗</a></li>').join("");

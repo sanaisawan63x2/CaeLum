@@ -3,7 +3,7 @@
   "use strict";
   const base="https://docs.google.com/spreadsheets/d/e/2PACX-1vQpMBrJ0caIp61HDxe542Gnj6joTaF9OJ0MEE0zdpdsmbU__qqETtPyYL6tEgxaRGD0TDkjLfyTuNe0/pub?gid=";
   const definitions = {
-    monsters:{gid:"225456301",label:"Monster Database",idField:"MonsterID",nameField:"MonsterName",fields:["MonsterID","MonsterName","MonsterTier","MonsterType","MovementType","MaxHP","MoveSpeed (m/s)","DetectionRange (m)","ChaseRange (m)","Description","Reference"]},
+    monsters:{gid:"225456301",label:"Monster Database",idField:"MonsterID",nameField:"MonsterName",fields:["MonsterID","MonsterName","MonsterTier","MonsterType","MovementType","MaxHP","MoveSpeed (m/s)","DetectionRange (m)","ChaseRange (m)","Description","Reference"],optionalFields:["Weakness","Resistance"]},
     spells:{gid:"225456299",label:"Spell Database",idField:"SpellID",nameField:"SpellName",fields:["SpellID","SpellName","MagicCategory","MagicType","SpellCastType","TargetingType","ManaCost","Cooldown (s)","CastTime (s)","BaseDamage","MaxTargetRange (m)","Radius (m)","Duration (s)","Description"]},
     progression:{gid:"225456300",label:"Spell Progression",idField:"SpellID",nameField:"SpellName",fields:["SpellID","SpellName","MagicCategory","UnlockCondition","RequiredValue","UnlockDescription"]}
   };

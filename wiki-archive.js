@@ -53,7 +53,7 @@
       if(p)panels+=extras(p,new Set(records.sources.progression.schema.fields));
     }else{
       panels+=facts("ลักษณะการต่อสู้",row,[["MovementType","รูปแบบการเคลื่อนที่",null,true],["MaxHP","HP สูงสุด"],["MoveSpeed (m/s)","ความเร็วเคลื่อนที่","ม./วินาที"],["DetectionRange (m)","ระยะตรวจจับ","ม."],["ChaseRange (m)","ระยะไล่ตาม","ม."]]);
-      panels+=textBlock("พฤติกรรม",row.Behavior)+textBlock("ถิ่นอาศัย",row.Habitat)+textBlock("จุดอ่อน",row.Weaknesses||row.Weakness)+textBlock("ความต้านทาน",row.Resistance);
+      panels+=textBlock("พฤติกรรม",row.Behavior)+textBlock("ถิ่นอาศัย",row.Habitat)+textBlock("จุดอ่อน",row.Weakness||row.Weaknesses||"ยังไม่มีข้อมูล")+textBlock("ความต้านทาน",row.Resistance||"ยังไม่มีข้อมูล");
     }
     panels+=textBlock("หมายเหตุ",row.Notes)+extras(row,used)+reference(row);
     return '<article class="archive-profile"><header class="archive-profile-header">'+art(row,c,true)+'<div class="archive-profile-title"><p class="archive-record-id">'+esc(row[c.id])+'</p><h1>'+esc(row[c.name])+'</h1>'+chips(info)+'</div></header><div class="archive-profile-body">'+panels+'</div><p class="wiki-muted archive-profile-foot">เครื่องหมาย — หมายถึงยังไม่มีค่าระบุในแหล่งข้อมูล</p></article>';
