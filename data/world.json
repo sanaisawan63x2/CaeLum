@@ -1,11 +1,11 @@
 {
   "schemaVersion": 4,
-  "version": 126,
+  "version": 127,
   "project": {
     "name": "CaeLum",
     "thaiName": "คาเอลัม",
     "subtitle": "คลังโลกและเซตติ้ง",
-    "updatedAt": "2026-11-27T17:05:00+07:00",
+    "updatedAt": "2027-01-02T03:00:00+07:00",
     "readerIntro": "สำรวจโลก CaeLum (คาเอลัม) ผ่านข้อมูลเซตติ้งที่จัดเป็นหมวด ตั้งแต่เวทมนตร์ มหาวิทยาลัย กฎหมาย การเมือง เศรษฐกิจ เทคโนโลยี มอนสเตอร์ ไปจนถึงชีวิตประจำวันของผู้คน",
     "authorIntro": "พื้นที่จัดเก็บ Canon, Draft, ความลับหลังบ้าน และข้อกำหนดด้านความต่อเนื่องสำหรับการพัฒนาเซตติ้งและ World Bible ของ CaeLum",
     "assets": {
@@ -899,6 +899,18 @@
       "description": "ข้อกำหนดการผลิตฉาก แยกแบบที่ยืนยันจากค่าทางเทคนิคที่รอทดสอบ",
       "importance": "ข้อกำหนดการผลิตฉาก แยกแบบที่ยืนยันจากค่าทางเทคนิคที่รอทดสอบ",
       "updatedAt": "2026-12-31T17:00:00+07:00"
+    },
+    {
+      "id": "dev-game-monster-standards",
+      "name": "Development Standards — Monster",
+      "readerLabel": "Development Standards — Monster",
+      "parentId": "dev-game",
+      "visibility": "public",
+      "sort": 95,
+      "icon": "◆",
+      "description": "คู่มือทีมผลิตมอนสเตอร์: หลักการออกแบบ การตั้งชื่อ และการส่งงาน แยกจากข้อมูลรายตัว",
+      "importance": "ใช้เป็นมาตรฐานร่วมของ Designer, Artist, Animator และ Programmer",
+      "updatedAt": "2027-01-02T03:00:00+07:00"
     }
   ],
   "entries": [
@@ -4013,6 +4025,63 @@
       ],
       "updatedAt": "2026-12-31T01:34:00+07:00",
       "openQuestions": "รอออกแบบการใช้งานและตรวจขนาดจริง"
+    },
+    {
+      "id": "dev-monster-design-standard",
+      "title": "Monster Design Guidelines",
+      "sectionId": "dev-game-monster-standards",
+      "visibility": "public",
+      "status": "canon",
+      "featured": false,
+      "tags": [
+        "Developer",
+        "Monster",
+        "Standards"
+      ],
+      "kicker": "Development Standards",
+      "summary": "ออกแบบจากมนุษย์สู่รูปลักษณ์และ Gameplay",
+      "details": "## หลักการ\nมอนสเตอร์เคยเป็นมนุษย์จากอีกโลกที่ไม่สามารถปรับตัวได้ ไม่ใช่เกิดจากบาดแผลทางจิตใจโดยตรง การใช้ตัวตนเดิมเป็นแรงบันดาลใจในการออกแบบไม่ใช่การยืนยันกลไกการกลายร่างทางชีววิทยา\n\n## สิ่งที่ต้องคิดก่อนผลิต\n- Human Origin: ประวัติ อาชีพ ชีวิตก่อนกลายร่าง\n- Identity: บุคลิก ความเชื่อ คุณค่า ความสัมพันธ์\n- Subconscious: ความกลัว ความปรารถนา หรือแรงขับภายใน ไม่จำเป็นต้องเป็นความเศร้า\n- Distortion: ตีความตัวตนเดิมเป็นรูปร่าง เสียง การเคลื่อนไหว และพฤติกรรม\n- Humanity: สิ่งที่ยังหลงเหลือหรือสูญเสียไป ไม่บังคับว่าต้องพูดได้\n- Lore: เรื่องราวและเบาะแสที่ผู้เล่นอาจค้นพบ\n\n## เชื่อมกับเกมจริง\nกำหนดผลลัพธ์ด้าน AI, Attack, Animation, VFX, เสียง หรือเบาะแสที่ตรวจสอบได้ในเกมตามความเหมาะสม จุดอ่อนและการต้านทานต้องมีเงื่อนไขและผลที่ชัดเจนใน Monster Database ไม่สร้างช่องซ้ำใน Lore และไม่บังคับให้สร้างตัวแปร Unity สำหรับข้อมูลเชิงเรื่องราวที่ไม่ถูกคำนวณ\n\n## ขอบเขต\nNormal ใช้แนวคิดร่วมของกลุ่มได้; Elite ขึ้นไปออกแบบตัวตนเฉพาะรายและอธิบายความเชื่อมโยงกับ Gameplay. ตัวอย่างสมมติ: ผู้ที่ต้องการปกป้องผู้อื่นกลายเป็นร่างคล้ายกรง มีท่ากักขังและช่องโหว่ขณะเปิดแกนกลาง ตัวอย่างนี้ไม่ใช่มอนสเตอร์ Canon.",
+      "links": [],
+      "openQuestions": "รายละเอียดเฉพาะมอนสเตอร์และระบบ Unity ต้องยืนยันตามงานจริง",
+      "updatedAt": "2027-01-02T03:00:00+07:00"
+    },
+    {
+      "id": "dev-monster-naming-standard",
+      "title": "Monster Animation & Attack Naming",
+      "sectionId": "dev-game-monster-standards",
+      "visibility": "public",
+      "status": "canon",
+      "featured": false,
+      "tags": [
+        "Developer",
+        "Monster",
+        "Standards"
+      ],
+      "kicker": "Development Standards",
+      "summary": "รหัสไฟล์และรายการท่าที่ทีมใช้ร่วมกัน",
+      "details": "## รูปแบบชื่อ\nMonsterID_AnimationID_AnimationName หรือ MonsterID_AttackID_AttackName เช่น M001_AN01_Idle.fbx และ M001_AT01_Bite.fbx. M001 คือรหัสมอนสเตอร์; AN คือท่าทั่วไป; AT คือท่าโจมตี; underscore แยกส่วน; ชื่อท่าใช้ภาษาอังกฤษอ่านง่าย ไม่ใช้ช่องว่าง. รหัส AT ใช้กับคลิปโจมตีโดยตรง ไม่ต้องตั้ง AN ซ้ำ.\n\n## Animation\n- AN01 Idle — ยืนพัก\n- AN02 Walk — เดิน\n- AN03 Run — วิ่ง\n- AN04 Turn — หมุนตัว\n- AN05 Combat Idle — ท่าเตรียมต่อสู้\n- AN08 Death — ตาย\n- AN09 Spawn — ปรากฏตัว\n- AN10 CC Reaction — ปฏิกิริยาต่อ CC ตามระบบ\n- AN11 Knockback — ถูกผลัก\nAN06/AN07 เว้นไว้ตามคู่มือเดิม ไม่เลื่อนรหัสอื่น\n\n## Attack\n- AT01 Basic Attack — โจมตีพื้นฐาน\n- AT02 Heavy Attack — โจมตีหนัก\n- AT03 Ranged Attack — โจมตีไกล\n- AT04 Special Attack — โจมตีพิเศษ\n- AT05 Gap Closer — เข้าประชิด\n\n## สิ่งที่หนึ่งตัวต้องมี\nIdle, Death, ท่าเคลื่อนที่ตาม MovementType และท่าโจมตีที่ทำให้รูปแบบต่อสู้ทำงานได้จริงเป็นชุดพื้นฐานที่เสนอ ไม่บังคับทุกตัวมีครบทุก ID. ท่าอื่นตาม AI และ Combat Design. ระบุ Loop, Windup, Active Time, Recovery และจังหวะเกิดผลตามท่าที่ใช้จริง. ตัวอย่าง M001 แบบเดินประชิด: Idle, Walk, Run, Death, Basic Attack. ไม่ใช่ข้อมูลจริงของ M001.",
+      "links": [],
+      "openQuestions": "รายละเอียดเฉพาะมอนสเตอร์และระบบ Unity ต้องยืนยันตามงานจริง",
+      "updatedAt": "2027-01-02T03:00:00+07:00"
+    },
+    {
+      "id": "dev-monster-production-standard",
+      "title": "Monster Production & Data Ownership",
+      "sectionId": "dev-game-monster-standards",
+      "visibility": "public",
+      "status": "canon",
+      "featured": false,
+      "tags": [
+        "Developer",
+        "Monster",
+        "Standards"
+      ],
+      "kicker": "Development Standards",
+      "summary": "แยกกฎกลางออกจากข้อมูลรายตัวและไฟล์งาน",
+      "details": "## แหล่งข้อมูล\n- Monster Database: ข้อมูลรายตัวและค่าตัวแปร Gameplay รวม Weakness/Resistance\n- Monster Archive: ข้อมูล Gameplay ด้านบนและ Lore & Design ด้านล่าง เชื่อม MonsterID\n- Development Standards: กฎกลาง ไม่เก็บค่าของมอนสเตอร์รายตัวซ้ำ\n- Google Drive: ไฟล์งานจริงในโฟลเดอร์ MonsterID\n- Unity: ระบบที่นำข้อมูลไปใช้งานจริง\n\n## ขั้นตอนทีม\nDesigner กำหนดตัวตนและผลต่อเกม → Artist ออกแบบรูปร่าง → Designer ระบุท่าโจมตีและรายการคลิปที่ต้องใช้จริง → Animator ผลิตตามรหัส → Programmer เชื่อม AI, Combat และ Animation → ทดสอบในเกม\n\n## การลดจำนวนชีท\nกฎกลางไม่สามารถแทนค่าท่าโจมตีรายตัว เช่น Damage, Cooldown, Range หรือรายการคลิปที่ต้องผลิตได้ จึงต้องมีข้อมูลรายตัวในเว็บไซต์หรือ Unity ก่อนยกเลิก Monster Attack และ Monster Animation. ไม่ลบข้อมูลเดิมจนกว่าจะตรวจสอบและย้ายข้อมูลที่จำเป็นแล้ว. การซิงค์ Drive อัตโนมัติยังไม่ใช่ระบบที่ติดตั้งแล้ว.\n\n## หมวดในอนาคต\nเพิ่มมาตรฐาน Spell, Character, Environment, Asset Pipeline และ QA เมื่อมีข้อกำหนดจริง ไม่สร้างหมวดว่างล่วงหน้า.",
+      "links": [],
+      "openQuestions": "รายละเอียดเฉพาะมอนสเตอร์และระบบ Unity ต้องยืนยันตามงานจริง",
+      "updatedAt": "2027-01-02T03:00:00+07:00"
     }
   ]
 }
