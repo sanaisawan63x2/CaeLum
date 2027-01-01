@@ -21,3 +21,50 @@ html{scroll-behavior:auto}body{background:var(--bg);color:var(--text);font:16px/
 .wiki-breadcrumb button{background:transparent;border:0;padding:0;color:var(--accent);font:inherit;cursor:pointer}
 .wiki-breadcrumb button:hover{text-decoration:underline}
 @media(max-width:1040px){.app{display:block;min-height:100vh}.sidebar{position:fixed!important;left:0;top:0;bottom:0;z-index:50;height:100dvh;width:min(320px,92vw);max-width:100%;transform:translateX(-104%)}body.nav-open .sidebar{transform:translateX(0)}.workspace{width:100%;min-width:0}.drawer-backdrop{z-index:48}.topbar{position:sticky;top:0}}
+
+/* Scalable catalog: bounded pages, responsive cards, and individual encyclopedia entries. */
+.archive-heading{margin-bottom:22px}
+.archive-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 16px}
+.archive-tabs button,.archive-pagination button{display:inline-flex;gap:9px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text-soft);padding:8px 13px;font:600 13px/1.5 var(--sans);min-height:40px;cursor:pointer}
+.archive-tabs button small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.archive-tabs button.selected{background:var(--wiki-blue);border-color:var(--wiki-focus);color:var(--wiki-selected)}
+.archive-tabs button:hover,.archive-pagination button:not(:disabled):hover{background:var(--wiki-hover)}
+.archive-toolbar{display:grid;grid-template-columns:minmax(175px,1fr) auto auto auto;gap:8px;align-items:center}
+.archive-toolbar input,.archive-toolbar select{min-width:0;width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:14px var(--sans);padding:8px 10px}
+.archive-toolbar .archive-refresh{min-height:44px;white-space:nowrap;margin:0}
+.archive-result-bar{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0;align-items:center}
+.archive-result-bar p{margin:0}
+#archiveCount{scroll-margin-top:calc(var(--topbar) + 15px)}
+.archive-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:13px;align-items:stretch}
+.archive-card{display:flex;flex-direction:column;overflow:hidden;min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);text-decoration:none;transition:border-color .15s,background .15s}
+.archive-card:hover{border-color:var(--wiki-focus);background:var(--wiki-hover)}
+.archive-art{position:relative;aspect-ratio:16/10;min-height:0;display:grid;place-items:center;overflow:hidden;background:linear-gradient(140deg,var(--panel-3),var(--panel-2));border-bottom:1px solid var(--line)}
+.archive-art-spell{background:radial-gradient(ellipse at 52% 45%,var(--accent-soft),var(--panel-2) 80%)}
+.archive-art-fallback{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);line-height:1}
+.archive-art-fallback span{font-size:40px;font-family:Georgia,serif;font-weight:400;opacity:.8}
+.archive-art-fallback small{font-size:10px;letter-spacing:.09em}
+.archive-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--panel-2)}
+.archive-card-copy{padding:13px;display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.archive-card-copy>small,.archive-record-id{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.archive-card-copy>strong{font-size:16px;line-height:1.4;font-weight:700;overflow-wrap:anywhere}
+.archive-card-copy .wiki-chips{margin-top:auto;padding-top:3px}
+.archive-card-copy .wiki-chips span{font-size:11px;padding:2px 7px;overflow-wrap:anywhere}
+.archive-pagination{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:22px;color:var(--muted);font-size:13px}
+.archive-pagination button:disabled{opacity:.45;cursor:default}
+.archive-profile{max-width:1000px}
+.archive-profile-header{display:grid;grid-template-columns:200px minmax(0,1fr);gap:23px;align-items:center;padding:0 0 23px;border-bottom:1px solid var(--line);margin-bottom:9px}
+.archive-art-lg{aspect-ratio:4/3;border:1px solid var(--line);border-radius:9px}
+.archive-art-lg .archive-art-fallback span{font-size:64px}
+.archive-profile-title h1{font-size:clamp(26px,4vw,40px);line-height:1.2;letter-spacing:-.025em;margin:6px 0 16px;overflow-wrap:anywhere}
+.archive-record-id{margin:0}
+.archive-profile-body{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.archive-profile-section{padding:19px 0;border-bottom:1px solid var(--line)}
+.archive-profile-section h2{font-size:20px;line-height:1.4;color:var(--text);margin:0 0 12px;font-weight:650}
+.archive-profile-section p{margin:10px 0 3px;color:var(--text-soft);white-space:pre-wrap;overflow-wrap:anywhere}
+.archive-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+.archive-facts>div{min-width:0;border:1px solid var(--line);background:var(--panel-2);border-radius:7px;padding:10px 12px}
+.archive-facts dt{font-size:12px;color:var(--muted);line-height:1.45}
+.archive-facts dd{margin:4px 0 0;font-size:17px;color:var(--text);font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+.archive-profile-foot{margin-top:13px}
+@media(max-width:780px){.archive-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.archive-toolbar input{grid-column:1/-1}.archive-tabs{gap:5px}.archive-tabs button{padding:7px 10px}}
+@media(max-width:530px){.archive-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.archive-card-copy{padding:10px;gap:4px}.archive-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.archive-toolbar .archive-refresh{grid-column:1/-1}.archive-profile-header{grid-template-columns:100px minmax(0,1fr);gap:13px}.archive-art-lg .archive-art-fallback span{font-size:36px}.archive-profile-title h1{font-size:26px;margin:4px 0 9px}.archive-facts{gap:7px}.archive-facts>div{padding:9px}.archive-facts dd{font-size:15px}.archive-tabs button{font-size:12px;gap:5px;min-height:36px}}
