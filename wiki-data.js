@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const storageKey = "caelum_monster_csv";
-  const defaultSource = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQpMBrJ0calp61HDxe542Gnj6joTaF9OJ0MEE0zdpdsmbU__qqETtPyYL6tEgxaRGD0TDkjLfyTuNe0/pub?gid=225456301&single=true&output=csv";
+  const defaultSource = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQpMBrJ0caIp61HDxe542Gnj6joTaF9OJ0MEE0zdpdsmbU__qqETtPyYL6tEgxaRGD0TDkjLfyTuNe0/pub?gid=225456301&single=true&output=csv";
   const fields = ["MonsterID","MonsterName","MonsterTier","MonsterType","MovementType","MaxHP","MoveSpeed (m/s)","DetectionRange (m)","ChaseRange (m)","Description","Reference"];
   // Registry is the extension point for other explicitly published tabs.
   const schema = {id:"monsters",label:"มอนสเตอร์",title:"Monster Archive",gid:"225456301",idField:"MonsterID",nameField:"MonsterName",fields,storageKey,defaultSource};

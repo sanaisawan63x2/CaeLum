@@ -34,7 +34,7 @@
   }
 
   try {
-    expandedNav = new Set(JSON.parse(localStorage.getItem("caelum_nav_open") || "[]"));
+    expandedNav = new Set(JSON.parse(localStorage.getItem("caelum_wiki_nav_open_v2") || "[]"));
   } catch {
     expandedNav = new Set();
   }
@@ -356,11 +356,11 @@
     const r = route();
     const activeSection = r.type === "section" ? r.id : r.type === "entry" ? (entryById(r.id) || {}).sectionId : null;
     if (activeSection) openNavPath(activeSection);
-    localStorage.setItem("caelum_nav_open",JSON.stringify(Array.from(expandedNav)));
+    localStorage.setItem("caelum_wiki_nav_open_v2",JSON.stringify(Array.from(expandedNav)));
 
     let html = '<div class="nav-tree">';
     html += navSimple("home","⌂","หน้าหลัก",r.type === "home");
-    if (visibleChapters().length || authorMode) if (visibleChapters().length || authorMode) html += navSimple("novel","◫","นิยาย",r.type === "novel" || r.type === "chapter");
+    if (visibleChapters().length || authorMode) html += navSimple("novel","◫","นิยาย",r.type === "novel" || r.type === "chapter");
 
     if (r.type === "novel" || r.type === "chapter") {
       const chapters = visibleChapters();
@@ -401,7 +401,7 @@
       const id = btn.dataset.sectionGo;
       if (childrenOf(id).length) expandedNav.add(id);
       ancestorChain(id).slice(0,-1).forEach(section => expandedNav.add(section.id));
-      localStorage.setItem("caelum_nav_open",JSON.stringify(Array.from(expandedNav)));
+      localStorage.setItem("caelum_wiki_nav_open_v2",JSON.stringify(Array.from(expandedNav)));
       navigate("section",id);
     }));
     categoryNav.querySelectorAll("[data-nav-toggle]").forEach(btn => btn.addEventListener("click",e => {
@@ -415,7 +415,7 @@
         ancestorChain(id).slice(0,-1).forEach(section => expandedNav.add(section.id));
         expandedNav.add(id);
       }
-      localStorage.setItem("caelum_nav_open",JSON.stringify(Array.from(expandedNav)));
+      localStorage.setItem("caelum_wiki_nav_open_v2",JSON.stringify(Array.from(expandedNav)));
       renderNav();
     }));
   }
@@ -1008,10 +1008,10 @@
   }
 
   function wikiStatus(e){return e.status?'<span class="wiki-data-status" data-status="'+esc(e.status)+'">'+esc(({canon:"Canon",draft:"Draft",idea:"Idea"})[e.status]||e.status)+'</span>':"";}
-  function wikiSectionGroup(section) {
+  function wikiSectionGroup(section,rootId) {
     const entries=entriesIn(section.id,false).slice().sort((a,b)=>(Number(a.sort)||100000)-(Number(b.sort)||100000)||String(a.title).localeCompare(String(b.title),"th"));
-    return '<section class="wiki-section-group" id="group-'+esc(section.id)+'"><h2><a href="#section/'+esc(encodeURIComponent(section.id))+'">'+esc(section.readerLabel||section.name)+'</a></h2>'+
-      (section.description?'<p class="wiki-section-description">'+esc(section.description)+'</p>':'')+
+    return '<section class="wiki-section-group" id="group-'+esc(section.id)+'"><h2><a href="#section/'+esc(encodeURIComponent(section.id))+'">'+esc(section.id===rootId?'บทความในหมวดนี้':section.readerLabel||section.name)+'</a></h2>'+
+      (section.id!==rootId&&section.description?'<p class="wiki-section-description">'+esc(section.description)+'</p>':'')+
       entries.map(e=>'<article class="wiki-entry-row"><a class="wiki-entry-title" href="#entry/'+esc(encodeURIComponent(e.id))+'">'+esc(isCharacterSection(e.sectionId)?characterDisplayName(e):e.title)+' <span aria-hidden="true">↗</span></a>'+wikiStatus(e)+'<p>'+esc(e.summary||"")+'</p>'+
       '<details class="wiki-inline-reading"><summary>อ่านรายละเอียดในหน้านี้</summary><div class="wiki-inline-body">'+((isDeveloperCombatEntry(e)||/(^|\n)## /.test(String(e.details||"")))?developerSpecHtml(e.details||"—",e.id):proseHtml(e.details||"—",e.id))+
       (e.publicKnowledge?'<h3>สิ่งที่คนในโลกรับรู้</h3>'+proseHtml(e.publicKnowledge,e.id):'')+'<p><a href="#entry/'+esc(encodeURIComponent(e.id))+'">เปิดบทความพร้อมรูปภาพและข้อมูลที่เกี่ยวข้อง →</a></p></div></details></article>').join("")+
@@ -1025,7 +1025,7 @@
     const extra=id==="monsters"?'<a class="wiki-inline-link" href="#database/monsters">เปิด Monster Archive — รายชื่อและข้อมูลการต่อสู้ →</a>':"";
     content.innerHTML='<div class="wiki-breadcrumb">'+breadcrumbsHtml(id)+'</div><header class="wiki-page-head"><h1>'+esc(section.readerLabel||section.name)+'</h1><p>'+esc(section.description||"")+'</p>'+extra+'</header>'+authorStripHtml(id)+
       (authorMode?'<button class="button secondary" data-edit-section type="button">แก้หมวดนี้</button>':'')+
-      '<div class="wiki-reading-layout"><div class="wiki-section-content">'+ordered.map(wikiSectionGroup).join("")+'</div><aside class="wiki-toc-rail"><details open><summary>ในหน้านี้</summary>'+ordered.map(s=>'<button type="button" data-jump-group="'+esc(s.id)+'">'+esc(s.readerLabel||s.name)+'</button>').join("")+'</details></aside></div>';
+      '<div class="wiki-reading-layout"><div class="wiki-section-content">'+ordered.map(s=>wikiSectionGroup(s,id)).join("")+'</div><aside class="wiki-toc-rail"><details open><summary>ในหน้านี้</summary>'+ordered.map(s=>'<button type="button" data-jump-group="'+esc(s.id)+'">'+esc(s.id===id?'บทความในหมวดนี้':s.readerLabel||s.name)+'</button>').join("")+'</details></aside></div>';
     bindBreadcrumbs();bindAuthorStrip();
     content.querySelectorAll("[data-jump-group]").forEach(b=>b.onclick=()=>document.getElementById("group-"+b.dataset.jumpGroup)?.scrollIntoView({block:"start"}));
     content.querySelectorAll("[data-wiki-glossary]").forEach(b=>b.onclick=()=>navigate("entry",b.dataset.wikiGlossary));
@@ -1830,7 +1830,7 @@
     groupedRootSections().forEach(g=>closedRootGroups.add(g.id));
     designGroups().forEach((g,i)=>closedRootGroups.add("design-"+i));
     closedRootGroups.add("combat");
-    localStorage.setItem("caelum_nav_open","[]");
+    localStorage.setItem("caelum_wiki_nav_open_v2","[]");
     renderNav();
   });
 
